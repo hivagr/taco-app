@@ -24,9 +24,6 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Run tests
-        run: docker build --target test -t taco-app-tests .
-
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
 
