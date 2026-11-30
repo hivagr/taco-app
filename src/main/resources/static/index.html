@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌮 Taco Loco — Order Demo</title>
+  <style>
+    :root {
+      --bg: #fdf6ee;
+      --card: #ffffff;
+      --ink: #2d1e14;
+      --muted: #8a715c;
+      --accent: #e85d04;
+      --accent-dark: #c2410c;
+      --green: #15803d;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --border: #f0e2d0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #7c2d12, #9a3412);
+      color: #fff;
+      padding: 1.1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.9rem; }
+    .brand .logo { font-size: 2.4rem; }
+    .brand h1 { font-size: 1.5rem; letter-spacing: 0.02em; }
+    .brand p { font-size: 0.8rem; opacity: 0.85; }
+    .health { display: flex; align-items: center; gap: 1.2rem; }
+    .health .stats { display: flex; gap: 1rem; font-size: 0.85rem; opacity: 0.95; }
+    .health .stats b { font-size: 1rem; }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 0.5rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+
+    h2 { font-size: 1.05rem; margin-bottom: 0.8rem; color: var(--accent-dark); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.9rem; }
+    .taco-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      box-shadow: 0 1px 3px rgba(45, 30, 20, 0.06);
+    }
+    .taco-card .emoji { font-size: 1.8rem; }
+    .taco-card h3 { font-size: 1rem; }
+    .taco-card p { font-size: 0.8rem; color: var(--muted); flex: 1; }
+    .taco-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 0.3rem; }
+    .price { font-weight: 700; color: var(--accent-dark); }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-dark); }
+
+    .cart {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem;
+      box-shadow: 0 1px 3px rgba(45, 30, 20, 0.06);
+      position: sticky;
+      top: 1rem;
+    }
+    .cart input {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 0.8rem;
+    }
+    .cart-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+    .cart-row .qty { font-weight: 700; color: var(--accent-dark); min-width: 2rem; }
+    .cart-row .name { flex: 1; }
+    .cart-row .line { font-weight: 600; }
+    .qty-btns button {
+      padding: 0.1rem 0.5rem;
+      font-size: 0.9rem;
+      background: var(--border);
+      color: var(--ink);
+    }
+    .qty-btns button:hover { background: #e5d3bc; }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.8rem 0;
+    }
+    #place-order { width: 100%; padding: 0.7rem; font-size: 1rem; }
+    #cart-msg { font-size: 0.85rem; margin-top: 0.6rem; min-height: 1.2em; }
+    #cart-msg.success { color: var(--green); }
+    #cart-msg.error { color: var(--red); }
+    .empty { color: var(--muted); font-size: 0.85rem; font-style: italic; }
+
+    .orders-section { max-width: 1100px; margin: 0 auto; padding: 1rem 2rem 2rem; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(45, 30, 20, 0.06); }
+    th, td { text-align: left; padding: 0.6rem 0.9rem; font-size: 0.88rem; border-bottom: 1px solid var(--border); }
+    th { background: #fbf0e3; color: var(--accent-dark); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; }
+    tr:last-child td { border-bottom: none; }
+    code { background: #fbf0e3; padding: 0.1rem 0.35rem; border-radius: 5px; font-size: 0.8rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .badge.preparing { background: #fef3c7; color: var(--amber); }
+    .badge.ready { background: #dcfce7; color: var(--green); }
+    .badge.down, .badge.unknown { background: #fee2e2; color: var(--red); }
+
+    footer { text-align: center; padding: 1rem 0 2rem; font-size: 0.8rem; color: var(--muted); }
+    footer a { color: var(--accent-dark); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">🌮</span>
+      <div>
+        <h1>Taco Loco</h1>
+        <p>Demo ordering service · Spring Boot · Actuator · Prometheus</p>
+      </div>
+    </div>
+    <div class="health">
+      <div class="stats">
+        <span>Orders placed: <b id="stat-placed">–</b></span>
+        <span>In kitchen: <b id="stat-active">–</b></span>
+      </div>
+      <span id="health-badge" class="badge unknown">…</span>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Menu</h2>
+      <div id="menu-grid" class="menu-grid"><p class="empty">Loading menu…</p></div>
+    </section>
+
+    <aside class="cart">
+      <h2>Your order</h2>
+      <input id="customer" placeholder="Your name" autocomplete="off">
+      <div id="cart-items"><p class="empty">Cart is empty — add some tacos!</p></div>
+      <div class="cart-total"><span>Total</span><b id="cart-total">€0.00</b></div>
+      <button id="place-order">Place order 🌮</button>
+      <p id="cart-msg"></p>
+    </aside>
+  </main>
+
+  <section class="orders-section">
+    <h2>Orders</h2>
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Placed</th><th>Status</th></tr>
+      </thead>
+      <tbody id="orders-body">
+        <tr><td colspan="6" class="empty">No orders yet — place one!</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <a href="/actuator/prometheus" target="_blank">/actuator/prometheus</a> ·
+    <a href="/actuator/health" target="_blank">/actuator/health</a> ·
+    <a href="/actuator/metrics" target="_blank">/actuator/metrics</a>
+  </footer>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+    const menu = new Map();   // tacoId -> taco
+    const cart = new Map();   // tacoId -> quantity
+    const fmt = (n) => "€" + Number(n).toFixed(2);
+
+    async function api(path, options) {
+      const res = await fetch(path, options);
+      if (!res.ok) {
+        let msg = res.status + " " + res.statusText;
+        try { msg = (await res.json()).message || msg; } catch { /* keep default */ }
+        throw new Error(msg);
+      }
+      return res.json();
+    }
+
+    function emojiFor(id) {
+      return { "carne-asada": "🥩", "al-pastor": "🍍", "carnitas": "🐖",
+               "pollo": "🐔", "birria": "🫕", "veggie": "🥑" }[id] || "🌮";
+    }
+
+    async function loadMenu() {
+      const tacos = await api("/api/menu");
+      tacos.forEach(t => menu.set(t.id, t));
+      const grid = $("#menu-grid");
+      grid.innerHTML = "";
+      tacos.forEach(t => {
+        const card = document.createElement("div");
+        card.className = "taco-card";
+        card.innerHTML = `
+          <div class="emoji">${emojiFor(t.id)}</div>
+          <h3>${t.name}</h3>
+          <p>${t.description}</p>
+          <div class="taco-foot">
+            <span class="price">${fmt(t.price)}</span>
+            <button>Add +</button>
+          </div>`;
+        card.querySelector("button").onclick = () => addToCart(t.id);
+        grid.appendChild(card);
+      });
+    }
+
+    function addToCart(id) { cart.set(id, (cart.get(id) || 0) + 1); renderCart(); }
+
+    function changeQty(id, delta) {
+      const q = (cart.get(id) || 0) + delta;
+      if (q <= 0) cart.delete(id); else cart.set(id, q);
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = $("#cart-items");
+      if (cart.size === 0) {
+        box.innerHTML = '<p class="empty">Cart is empty — add some tacos!</p>';
+      } else {
+        box.innerHTML = "";
+        cart.forEach((qty, id) => {
+          const t = menu.get(id);
+          const row = document.createElement("div");
+          row.className = "cart-row";
+          row.innerHTML = `
+            <span class="qty">${qty}×</span>
+            <span class="name">${t.name}</span>
+            <span class="line">${fmt(t.price * qty)}</span>
+            <span class="qty-btns">
+              <button title="less">−</button><button title="more">+</button>
+            </span>`;
+          const [less, more] = row.querySelectorAll(".qty-btns button");
+          less.onclick = () => changeQty(id, -1);
+          more.onclick = () => changeQty(id, 1);
+          box.appendChild(row);
+        });
+      }
+      const total = [...cart].reduce((sum, [id, qty]) => sum + menu.get(id).price * qty, 0);
+      $("#cart-total").textContent = fmt(total);
+    }
+
+    async function placeOrder() {
+      const msg = $("#cart-msg");
+      const customer = $("#customer").value.trim();
+      if (!customer) { msg.textContent = "Please enter your name first."; msg.className = "error"; return; }
+      if (cart.size === 0) { msg.textContent = "Your cart is empty."; msg.className = "error"; return; }
+      const items = [...cart].map(([tacoId, quantity]) => ({ tacoId, quantity }));
+      try {
+        const order = await api("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ customerName: customer, items })
+        });
+        cart.clear();
+        $("#customer").value = "";
+        renderCart();
+        msg.textContent = `Order ${order.id} placed — the kitchen is on it! 🌮`;
+        msg.className = "success";
+        loadOrders();
+      } catch (e) {
+        msg.textContent = e.message;
+        msg.className = "error";
+      }
+    }
+
+    async function loadOrders() {
+      try {
+        const orders = await api("/api/orders");
+        const body = $("#orders-body");
+        if (orders.length === 0) {
+          body.innerHTML = '<tr><td colspan="6" class="empty">No orders yet — place one!</td></tr>';
+          return;
+        }
+        body.innerHTML = "";
+        orders.forEach(o => {
+          const tr = document.createElement("tr");
+          const items = o.lines.map(l => `${l.quantity}× ${l.tacoName}`).join(", ");
+          tr.innerHTML = `
+            <td><code>${o.id}</code></td>
+            <td>${escapeHtml(o.customerName)}</td>
+            <td>${items}</td>
+            <td>${fmt(o.total)}</td>
+            <td>${new Date(o.placedAt).toLocaleTimeString()}</td>
+            <td><span class="badge ${o.status === "READY" ? "ready" : "preparing"}">${o.status}</span></td>`;
+          body.appendChild(tr);
+        });
+      } catch { /* server probably restarting */ }
+    }
+
+    async function loadStats() {
+      const badge = $("#health-badge");
+      try {
+        const health = await api("/actuator/health");
+        badge.textContent = health.status;
+        badge.className = "badge " + (health.status === "UP" ? "ready" : "down");
+      } catch {
+        badge.textContent = "DOWN";
+        badge.className = "badge down";
+      }
+      try {
+        const placed = await api("/actuator/metrics/taco.orders.placed");
+        $("#stat-placed").textContent = Math.round(placed.measurements[0].value);
+        const active = await api("/actuator/metrics/taco.orders.active");
+        $("#stat-active").textContent = Math.round(active.measurements[0].value);
+      } catch { /* metrics not reachable */ }
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    $("#place-order").onclick = placeOrder;
+    loadMenu().then(renderCart).catch(() => $("#menu-grid").innerHTML = '<p class="empty">Could not load menu — is the app running?</p>');
+    loadOrders();
+    loadStats();
+    setInterval(() => { loadOrders(); loadStats(); }, 2500);
+  </script>
+</body>
+</html>

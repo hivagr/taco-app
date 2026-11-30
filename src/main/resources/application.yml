@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: taco-app
+  # Java 21 virtual threads — plenty of concurrent demo traffic for free
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: Taco ordering demo service (Spring Boot + Actuator + Prometheus)
+    version: 0.0.1-SNAPSHOT
+
+# Simulated kitchen speed: orders flip from PREPARING to READY after a random delay
+taco:
+  preparation:
+    min-millis: 3000
+    max-millis: 8000

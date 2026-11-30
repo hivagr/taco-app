@@ -1,0 +1,29 @@
+{
+  "name": "Taco App (Java 21 + Maven)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "Taco app",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": ["bash", "-lc", "mvn -q -DskipTests package || echo 'Maven prebuild skipped — run mvn package manually'"],
+  "postStartCommand": ["bash", "-lc", "pkill -f spring-boot:run || true; nohup mvn -q spring-boot:run > /tmp/taco-app.log 2>&1 & sleep 1; echo 'Taco app is starting in the background — logs: /tmp/taco-app.log'"],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-boot-dev-pack"
+      ]
+    },
+    "zed": {
+      "extensions": [
+        "java"
+      ]
+    }
+  },
+  "remoteUser": "vscode"
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "label": "taco-app: run",
+    "command": "mvn spring-boot:run"
+  },
+  {
+    "label": "taco-app: test",
+    "command": "mvn test"
+  }
+]

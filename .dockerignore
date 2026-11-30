@@ -1,0 +1,10 @@
+target/
+.git/
+.gitea/
+.devcontainer/
+.vscode/
+.zed/
+.Trash-501/
+.idea/
+*.iml
+README.md
