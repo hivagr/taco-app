@@ -1,7 +1,7 @@
 # 🌮 taco-app
 
 Demo taco ordering service built with **Spring Boot**, **Spring Boot Actuator** and a
-**Prometheus endpoint** (`/actuator/prometheus`). No database — the menu is fixed and
+**Prometheus endpoint** (`/metrics`). No database — the menu is fixed and
 orders live in memory, so the app is stateless from a persistence point of view.
 
 ## What's inside
@@ -55,9 +55,10 @@ mvn spring-boot:run
 | POST   | `/api/orders`        | Place an order                     |
 | GET    | `/api/orders`        | List all orders (newest first)     |
 | GET    | `/api/orders/{id}`   | Get a single order                 |
+| GET    | `/metrics`           | Prometheus scrape endpoint (text format) |
 | GET    | `/actuator/health`   | Health with details                |
-| GET    | `/actuator/metrics`  | Metric index                       |
-| GET    | `/actuator/prometheus` | Prometheus scrape endpoint       |
+| GET    | `/actuator/metrics`  | Metric index (JSON)                |
+| GET    | `/actuator/prometheus` | Same scrape output as `/metrics` |
 
 Example — place an order:
 
@@ -91,65 +92,6 @@ taco_orders_active
 rate(taco_orders_value_sum[5m])                                # revenue per second (EUR)
 histogram_quantile(0.95, rate(taco_orders_preparation_seconds_bucket[5m]))
 ```
-
-## Scrape it with Prometheus
-
-A ready-to-use scrape config is included (`prometheus.yml`):
-
-```bash
-docker run --rm -p 9090:9090 \
-  -v "$PWD/prometheus.yml":/etc/prometheus/prometheus.yml \
-  prom/prometheus
-```
-
-Open http://localhost:9090, check **Status → Targets**, and run the PromQL above.
-On Linux, add `--add-host=host.docker.internal:host-gateway` to the Prometheus run.
-
-## CI/CD — Gitea Actions workflow
-
-`.gitea/workflows/build-and-push.yaml` builds and pushes the container image to the
-**Gitea OCI registry** (same pattern as the `helm-charts` repo pushing its chart):
-
-- **Trigger**: push a git tag `v*` (e.g. `v1.0.0`)
-- **Steps**: run the Maven tests (via the Dockerfile `test` stage) → build → push
-- **Image**: `gitea-http.gitea.svc.cluster.local:3000/admin/taco-app:<version>`
-  (from the host: `gitea.localhost/admin/taco-app:<version>`)
-
-Release:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-Watch the run at http://gitea.localhost/admin/taco-app/actions.
-
-> **Why tests run via `docker build --target test`?** The Gitea runner uses
-> Docker-in-Docker: the job container's workspace is not mounted inside the DinD
-> daemon, so `docker run -v "$PWD":/app` sees an empty directory. `docker build`
-> streams the build context instead, so a dedicated `test` stage in the Dockerfile
-> is the reliable way to gate the pipeline on a green test run.
-
-### Deploying the image (kind)
-
-1. Kind nodes need to be able to pull from the plain-http registry — already applied
-   to the running cluster; after a cluster recreation run:
-   ```bash
-   make patch-kind-gitea-registry   # from the kargo root (tooling/gitea/patch-nodes-gitea-registry.sh)
-   ```
-2. The registry requires authentication — create a pull secret in the target namespace:
-   ```bash
-   kubectl -n <namespace> create secret docker-registry gitea-registry \
-     --docker-server=gitea-http.gitea.svc.cluster.local:3000 \
-     --docker-username=admin --docker-password=admin123
-   ```
-3. Reference it in the (optimus-apps chart) values:
-   ```yaml
-   imagePullSecrets: [gitea-registry]
-   image:
-     repository: gitea-http.gitea.svc.cluster.local:3000/admin/taco-app
-     tag: "1.0.0"
-   ```
 
 ## Build & test
 

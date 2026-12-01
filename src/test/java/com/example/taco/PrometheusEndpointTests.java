@@ -38,6 +38,25 @@ class PrometheusEndpointTests {
                 .contains("application=\"taco-app\"");
     }
 
+    /**
+     * Prometheus scrapes {@code /metrics} directly — it must serve the same
+     * exposition format, not the JSON metric index from the actuator.
+     */
+    @Test
+    void metricsEndpointServesPrometheusFormatAtRoot() {
+        rest.postForEntity("/api/orders",
+                new OrderRequest("Metric", new OrderRequest.Item("birria", 2)), Object.class);
+
+        ResponseEntity<String> response = rest.getForEntity("/metrics", String.class);
+        assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
+        assertThat(String.valueOf(response.getHeaders().getContentType()))
+                .startsWith("text/plain")
+                .contains("version=0.0.4");
+        assertThat(response.getBody())
+                .contains("taco_orders_placed_total")
+                .contains("application=\"taco-app\"");
+    }
+
     record OrderRequest(String customerName, Item... items) {
         record Item(String tacoId, int quantity) {
         }
